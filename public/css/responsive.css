@@ -1,0 +1,129 @@
+/* ==========================================================================
+   OG Hire Responsive Rules
+   Targets: 1920px, 1366px, 1024px, 768px, 520px, 400px
+   ========================================================================== */
+
+@media (min-width: 900px) {
+  .appbar {
+    display: none;
+  }
+
+  .side {
+    transform: none;
+  }
+
+  .scrim {
+    display: none;
+  }
+
+  body.app-shell {
+    padding-left: 252px;
+  }
+
+  .wrap {
+    padding-block: 26px 60px;
+  }
+}
+
+@media (max-width: 1040px) {
+  .cols,
+  .cols-even {
+    grid-template-columns: 1fr;
+  }
+
+  .fgrid {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  dl.facts {
+    grid-template-columns: 110px minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 680px) {
+  .opt {
+    display: none;
+  }
+}
+
+@media (max-width: 520px) {
+  .head h1 {
+    font-size: 19px;
+  }
+
+  .fgrid {
+    grid-template-columns: 1fr;
+  }
+
+  .card {
+    padding: 14px;
+    border-radius: 11px;
+  }
+
+  .tiles {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .tile .v {
+    font-size: 22px;
+  }
+
+  .filters > * {
+    flex: 1 1 100%;
+    min-width: 0;
+  }
+
+  input[type="search"] {
+    min-width: 0;
+    width: 100%;
+  }
+
+  .btn {
+    padding: 9px 12px;
+    min-height: 40px;
+  }
+
+  .btn.sm {
+    min-height: 34px;
+    padding: 6px 10px;
+  }
+
+  .head .act {
+    margin-left: 0;
+    width: 100%;
+  }
+}
+
+@media (max-width: 400px) {
+  .wrap {
+    padding-inline: 12px;
+  }
+
+  .tiles {
+    grid-template-columns: 1fr;
+  }
+
+  .frow {
+    grid-template-columns: 92px minmax(0, 1fr) 44px;
+    gap: 6px;
+  }
+
+  dl.facts {
+    grid-template-columns: 1fr;
+    gap: 2px 0;
+  }
+
+  dl.facts dt {
+    margin-top: 6px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+    scroll-behavior: auto !important;
+  }
+}

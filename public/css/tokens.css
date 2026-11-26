@@ -1,0 +1,64 @@
+/* ==========================================================================
+   OG Hire Design Tokens — Light & Dark Themes
+   Preserved from OG Hire Frontend Kit.html
+   ========================================================================== */
+
+:root {
+  --navy:      #1a3c5e;
+  --navy-deep: #12293f;
+  --accent:    #2a78d6;
+  --page:      #f7f7f4;
+  --surface:   #ffffff;
+  --ink-1:     #14181c;
+  --ink-2:     #545a61;
+  --ink-3:     #8a9099;
+  --line:      #e3e3dc;
+  --ring:      rgba(20, 24, 28, 0.10);
+  --good:      #0d7a3d;
+  --warn:      #b06d05;
+  --bad:       #c0392b;
+  --mono-bg:   #f0f0ea;
+
+  --sans: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  --mono: 'IBM Plex Mono', ui-monospace, Consolas, monospace;
+
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --navy:      #17344f;
+    --navy-deep: #0e2135;
+    --accent:    #63a4f0;
+    --page:      #14171a;
+    --surface:   #1c2024;
+    --ink-1:     #e8eaec;
+    --ink-2:     #a3abb4;
+    --ink-3:     #727b85;
+    --line:      #2c3238;
+    --ring:      rgba(255, 255, 255, 0.12);
+    --good:      #4caf72;
+    --warn:      #d79a3a;
+    --bad:       #e8705f;
+    --mono-bg:   #23282e;
+    color-scheme: dark;
+  }
+}
+
+:root[data-theme="dark"] {
+  --navy:      #17344f;
+  --navy-deep: #0e2135;
+  --accent:    #63a4f0;
+  --page:      #14171a;
+  --surface:   #1c2024;
+  --ink-1:     #e8eaec;
+  --ink-2:     #a3abb4;
+  --ink-3:     #727b85;
+  --line:      #2c3238;
+  --ring:      rgba(255, 255, 255, 0.12);
+  --good:      #4caf72;
+  --warn:      #d79a3a;
+  --bad:       #e8705f;
+  --mono-bg:   #23282e;
+  color-scheme: dark;
+}

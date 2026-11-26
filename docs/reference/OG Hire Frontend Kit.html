@@ -1,0 +1,1233 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>OG Hire Frontend Kit</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+
+<style>
+/* Layout: fixed top bar + single content column; detail screens use a 2-col
+   split that stacks at phone width. Every screen is a <section data-view>. */
+:root {
+  --navy:      #1a3c5e;
+  --navy-deep: #12293f;
+  --accent:    #2a78d6;
+  --page:      #f7f7f4;
+  --surface:   #ffffff;
+  --ink-1:     #14181c;
+  --ink-2:     #545a61;
+  --ink-3:     #8a9099;
+  --line:      #e3e3dc;
+  --ring:      rgba(20,24,28,.10);
+  --good:      #0d7a3d;
+  --warn:      #b06d05;
+  --bad:       #c0392b;
+  --mono-bg:   #f0f0ea;
+
+  --sans: 'Inter', system-ui, -apple-system, sans-serif;
+  --mono: 'IBM Plex Mono', ui-monospace, Consolas, monospace;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --navy:      #17344f;
+    --navy-deep: #0e2135;
+    --accent:  #63a4f0;
+    --page:    #14171a;
+    --surface: #1c2024;
+    --ink-1:   #e8eaec;
+    --ink-2:   #a3abb4;
+    --ink-3:   #727b85;
+    --line:    #2c3238;
+    --ring:    rgba(255,255,255,.12);
+    --good:    #4caf72;
+    --warn:    #d79a3a;
+    --bad:     #e8705f;
+    --mono-bg: #23282e;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --navy:      #17344f;
+  --navy-deep: #0e2135;
+  --accent:    #63a4f0;
+  --page:      #14171a;
+  --surface:   #1c2024;
+  --ink-1:     #e8eaec;
+  --ink-2:     #a3abb4;
+  --ink-3:     #727b85;
+  --line:      #2c3238;
+  --ring:      rgba(255,255,255,.12);
+  --good:      #4caf72;
+  --warn:      #d79a3a;
+  --bad:       #e8705f;
+  --mono-bg:   #23282e;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: var(--sans);
+  background: var(--page);
+  color: var(--ink-1);
+  font-size: 14px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ---------------------------------------------------------- chrome */
+
+body::before {
+  content: ""; position: fixed; inset: 0 0 auto;
+  height: env(safe-area-inset-top, 0px); z-index: 20; background: var(--navy);
+}
+
+/* Phone is the base case: a slim bar with a menu button, and the nav lives
+   in a drawer off the left edge. From 900px the drawer becomes a permanent
+   left column and the bar disappears. */
+
+.appbar {
+  position: sticky; top: env(safe-area-inset-top, 0px); z-index: 15;
+  display: flex; align-items: center; gap: 12px;
+  background: var(--navy); color: #fff;
+  padding-block: 9px;
+  padding-left: max(14px, env(safe-area-inset-left, 0px));
+  padding-right: max(14px, env(safe-area-inset-right, 0px));
+}
+.burger {
+  display: grid; place-items: center; width: 34px; height: 32px;
+  font: inherit; color: #fff; cursor: pointer;
+  background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.2);
+  border-radius: 7px;
+}
+.burger svg { width: 16px; height: 16px; display: block; }
+.appbar .ctx { margin-left: auto; font-size: 12.5px; color: rgba(255,255,255,.72); }
+
+.mark { font-weight: 700; letter-spacing: .14em; font-size: 12px; text-transform: uppercase; }
+
+.side {
+  position: fixed; z-index: 25; inset: 0 auto 0 0; width: 252px;
+  display: flex; flex-direction: column; overflow-y: auto;
+  background: var(--navy); color: #fff;
+  transform: translateX(-100%); transition: transform .2s ease;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  padding-left: env(safe-area-inset-left, 0px);
+}
+body.menu .side { transform: none; }
+.side__in { flex: 1; display: flex; flex-direction: column; gap: 20px; padding: 18px 14px; }
+
+.nav { display: flex; flex-direction: column; gap: 2px; }
+.nav button {
+  font: inherit; font-size: 13.5px; text-align: left; width: 100%;
+  color: rgba(255,255,255,.72); cursor: pointer;
+  background: none; border: 0; border-radius: 8px; padding: 9px 12px;
+}
+.nav button:hover { color: #fff; background: rgba(255,255,255,.10); }
+.nav button[aria-current="true"] { color: #fff; background: rgba(255,255,255,.17); font-weight: 550; }
+
+.side__foot { margin-top: auto; display: grid; gap: 6px; font-size: 11.5px; color: rgba(255,255,255,.6); }
+.side__foot select {
+  font: inherit; font-size: 12.5px; width: 100%; color: #fff;
+  background: rgba(255,255,255,.10); border: 1px solid rgba(255,255,255,.22);
+  border-radius: 7px; padding: 6px 8px;
+}
+
+.scrim {
+  position: fixed; inset: 0; z-index: 24; background: rgba(0,0,0,.45);
+  opacity: 0; pointer-events: none; transition: opacity .2s ease;
+}
+body.menu .scrim { opacity: 1; pointer-events: auto; }
+
+.wrap {
+  max-width: 1180px; margin: 0 auto;
+  padding-block: 18px 48px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+
+@media (min-width: 900px) {
+  .appbar { display: none; }
+  .side { transform: none; }
+  .scrim { display: none; }
+  body { padding-left: 252px; }
+  .wrap { padding-block: 26px 60px; }
+}
+
+/* ---------------------------------------------------------- bits */
+
+.head { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+.head h1 { font-size: 22px; font-weight: 650; letter-spacing: -.02em; text-wrap: balance; }
+.head .sub { font-size: 13px; color: var(--ink-2); }
+.head .act { margin-left: auto; display: flex; gap: 8px; }
+
+.btn {
+  font: inherit; font-size: 13px; font-weight: 550; cursor: pointer;
+  color: var(--ink-1); background: var(--surface);
+  border: 1px solid var(--ring); border-radius: 7px; padding: 6px 12px;
+}
+.btn:hover { border-color: var(--ink-3); }
+.btn.pri { background: var(--navy); color: #fff; border-color: transparent; }
+.btn.pri:hover { background: var(--navy-deep); }
+.btn:focus-visible, select:focus-visible, input:focus-visible, textarea:focus-visible {
+  outline: 2px solid var(--accent); outline-offset: 1px;
+}
+
+.card {
+  background: var(--surface); border: 1px solid var(--line);
+  border-radius: 12px; padding: 18px;
+}
+.card + .card { margin-top: 14px; }
+.card h3 {
+  font-size: 14px; font-weight: 650; margin-bottom: 11px;
+  padding-bottom: 8px; border-bottom: 1px solid var(--line);
+}
+
+.cols { display: grid; grid-template-columns: minmax(0,1fr) 340px; gap: 14px; align-items: start; }
+
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px,1fr)); gap: 10px; margin-bottom: 16px; }
+.tile { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 13px 15px; }
+.tile .l { font-size: 11.5px; color: var(--ink-2); }
+.tile .v { font-size: 25px; font-weight: 700; font-variant-numeric: tabular-nums; margin-top: 1px; }
+.tile .v.warn { color: var(--bad); }
+.tile .h { font-size: 11.5px; color: var(--ink-3); }
+
+.filters { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 12px; }
+input, select, textarea {
+  font: inherit; font-size: 13px; color: var(--ink-1); background: var(--surface);
+  border: 1px solid var(--ring); border-radius: 7px; padding: 6px 9px;
+}
+input[type="search"] { min-width: 200px; }
+textarea { width: 100%; resize: vertical; }
+
+.tablewrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th {
+  text-align: left; font-size: 11px; font-weight: 650; text-transform: uppercase;
+  letter-spacing: .05em; color: var(--ink-3); padding: 7px 9px;
+  border-bottom: 1px solid var(--line); white-space: nowrap;
+}
+td { padding: 8px 9px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+tbody tr:hover td { background: color-mix(in srgb, var(--accent) 6%, transparent); }
+td .nm { font: inherit; font-weight: 600; color: var(--ink-1); background: none; border: 0; cursor: pointer; padding: 0; text-align: left; }
+td .nm:hover { color: var(--accent); }
+td .sub { display: block; font-size: 11.5px; color: var(--ink-3); }
+.num { font-variant-numeric: tabular-nums; }
+
+.badge {
+  display: inline-flex; align-items: center; gap: 5px; white-space: nowrap;
+  font-size: 11.5px; font-weight: 600; border-radius: 999px;
+  padding: 2px 9px; background: var(--line); color: var(--ink-2);
+}
+.badge::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--ink-3); }
+.badge.A { color: var(--good); } .badge.A::before { background: var(--good); }
+.badge.B { color: var(--warn); } .badge.B::before { background: var(--warn); }
+.badge.C::before { background: #d08a6a; }
+.badge.due { color: var(--bad); } .badge.due::before { background: var(--bad); }
+
+dl.facts { display: grid; grid-template-columns: 128px minmax(0,1fr); gap: 6px 12px; font-size: 13px; }
+dl.facts dt { color: var(--ink-3); }
+
+.note {
+  font-size: 12.5px; color: var(--ink-2); background: var(--page);
+  border-left: 3px solid var(--line); border-radius: 0 6px 6px 0;
+  padding: 9px 12px; margin-top: 10px;
+}
+
+.timeline { list-style: none; font-size: 13px; }
+.timeline li { padding: 9px 0; border-bottom: 1px solid var(--line); }
+.timeline li:last-child { border-bottom: 0; }
+.when { font-size: 11.5px; color: var(--ink-3); }
+
+.fgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 12px; }
+.fgrid .wide { grid-column: 1 / -1; }
+.fgrid label {
+  display: block; font-size: 11px; font-weight: 650; letter-spacing: .04em;
+  text-transform: uppercase; color: var(--ink-3); margin-bottom: 4px;
+}
+.fgrid input, .fgrid select, .fgrid textarea { width: 100%; }
+
+.toast {
+  position: fixed; left: 50%; transform: translateX(-50%);
+  bottom: calc(18px + env(safe-area-inset-bottom, 0px)); z-index: 30;
+  background: var(--navy-deep); color: #fff; font-size: 13px;
+  border-radius: 9px; padding: 10px 16px; box-shadow: 0 6px 24px rgba(0,0,0,.22);
+  max-width: min(520px, calc(100vw - 32px));
+}
+.toast.err { background: var(--bad); }
+
+.empty { padding: 36px 16px; text-align: center; color: var(--ink-2); }
+
+/* ---------------------------------------------------- dashboard */
+
+.seg { display: flex; flex-wrap: wrap; gap: 4px; }
+.seg button {
+  font: inherit; font-size: 12.5px; cursor: pointer; color: var(--ink-2);
+  background: var(--surface); border: 1px solid var(--ring);
+  border-radius: 7px; padding: 6px 11px;
+}
+.seg button[aria-pressed="true"] { background: var(--navy); color: #fff; border-color: transparent; }
+
+.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(146px,1fr)); gap: 10px; margin-bottom: 14px; }
+.kpi { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 13px 15px; }
+.kpi .l { font-size: 11.5px; color: var(--ink-2); }
+.kpi .v { font-size: 26px; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.15; margin-top: 2px; }
+.kpi .d { font-size: 11.5px; font-variant-numeric: tabular-nums; margin-top: 1px; }
+.kpi .d.up { color: var(--good); } .kpi .d.down { color: var(--bad); } .kpi .d.flat { color: var(--ink-3); }
+
+.chart { width: 100%; height: auto; display: block; overflow: visible; }
+.chart text { font-family: var(--sans); font-size: 10px; fill: var(--ink-3); }
+.chart .yl { font-variant-numeric: tabular-nums; }
+.chart .grid { stroke: var(--line); stroke-width: 1; }
+
+.funnel { display: grid; gap: 9px; }
+.frow { display: grid; grid-template-columns: 112px minmax(0,1fr) 54px; gap: 10px; align-items: center; font-size: 12.5px; }
+.ftrack { background: var(--page); border: 1px solid var(--line); border-radius: 6px; height: 22px; overflow: hidden; }
+.fbar { height: 100%; background: var(--navy); border-radius: 5px 0 0 5px; min-width: 2px; }
+.frow .n { text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; }
+.frow .pc { font-size: 11px; color: var(--ink-3); }
+
+/* ---------------------------------------------------- list controls */
+
+th.s { cursor: pointer; user-select: none; white-space: nowrap; }
+th.s:hover { color: var(--ink-1); }
+th.s .ar { opacity: .35; font-size: 9px; }
+th.s[aria-sort] .ar { opacity: 1; color: var(--accent); }
+
+.pager {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 10px; flex-wrap: wrap; padding-top: 13px; margin-top: 3px;
+  border-top: 1px solid var(--line); font-size: 12.5px; color: var(--ink-2);
+}
+.pager .pages { display: flex; gap: 4px; flex-wrap: wrap; }
+.pager button {
+  font: inherit; font-size: 12.5px; min-width: 32px; cursor: pointer;
+  color: var(--ink-1); background: var(--surface);
+  border: 1px solid var(--ring); border-radius: 7px; padding: 5px 9px;
+}
+.pager button[aria-current="true"] { background: var(--navy); color: #fff; border-color: transparent; }
+.pager button:disabled { opacity: .4; cursor: not-allowed; }
+
+/* ------------------------------------------------- the API contract bits */
+
+code.ep {
+  font-family: var(--mono); font-size: 11.5px;
+  background: var(--mono-bg); border: 1px solid var(--line);
+  border-radius: 5px; padding: 1px 6px; color: var(--ink-2);
+  display: inline-block;
+}
+.epbar {
+  display: flex; gap: 8px; flex-wrap: wrap; align-items: center;
+  font-size: 11.5px; color: var(--ink-3); margin-bottom: 12px;
+}
+.epbar .k { font-weight: 650; letter-spacing: .05em; text-transform: uppercase; }
+
+pre.code {
+  font-family: var(--mono); font-size: 11.5px; line-height: 1.65;
+  background: var(--mono-bg); border: 1px solid var(--line); border-radius: 9px;
+  padding: 13px 15px; overflow-x: auto; color: var(--ink-1);
+}
+.ctable td:first-child { white-space: nowrap; }
+.ctable code { font-family: var(--mono); font-size: 11.5px; }
+
+/* Columns marked .opt are the ones a recruiter does not need while actually
+   on a call. They come back as soon as there is room. */
+@media (max-width: 680px) { .opt { display: none; } }
+
+@media (max-width: 1040px) {
+  .cols { grid-template-columns: 1fr; }
+  .fgrid { grid-template-columns: 1fr 1fr; }
+  dl.facts { grid-template-columns: 110px minmax(0,1fr); }
+}
+@media (max-width: 520px) {
+  .head h1 { font-size: 19px; }
+  .fgrid { grid-template-columns: 1fr; }
+  .card { padding: 15px; border-radius: 11px; }
+  .tiles { grid-template-columns: 1fr 1fr; }
+  .tile .v { font-size: 22px; }
+  .filters > * { flex: 1 1 100%; }
+  .btn { padding: 9px 12px; }   /* thumb-sized on a phone */
+  .head .act { margin-left: 0; width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+</style>
+
+<header class="appbar">
+  <button class="burger" data-act="menu" aria-label="Open menu" aria-controls="side" aria-expanded="false">
+    <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1 3h14M1 8h14M1 13h14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" fill="none"/></svg>
+  </button>
+  <span class="mark">OG Hire</span>
+  <span class="ctx" id="ctx">Your work</span>
+</header>
+
+<aside class="side" id="side">
+  <div class="side__in">
+    <span class="mark">OG Hire</span>
+    <nav class="nav" id="nav">
+      <button data-go="dash">Dashboard</button>
+      <button data-go="work">Your work</button>
+      <button data-go="queue">Call queue</button>
+      <button data-go="candidates">Candidates</button>
+      <button data-go="interviews">Interviews</button>
+      <button data-go="api">API contract</button>
+    </nav>
+    <div class="side__foot">
+      Signed in as
+      <select id="role">
+        <option value="hr">HR Recruiter</option>
+        <option value="panel">Panel Member</option>
+        <option value="ceo">CEO</option>
+        <option value="admin">Administrator</option>
+      </select>
+    </div>
+  </div>
+</aside>
+<div class="scrim" data-act="menu" aria-hidden="true"></div>
+
+<main class="wrap" id="main"></main>
+<div id="toast" hidden></div>
+
+<script>
+/* ===================================================================
+   1. THE ONLY FILE NUTHAN CHANGES TO GO LIVE
+   ===================================================================
+   Every screen below goes through api.*  — nothing calls fetch directly.
+   To point at the real backend: set USE_MOCK = false and fill BASE.
+   Each function carries the endpoint it maps to as a comment.
+=================================================================== */
+
+const USE_MOCK = true;
+const BASE = 'http://127.0.0.1:8000/api';
+
+async function request(path, { method = 'GET', body } = {}) {
+  const res = await fetch(BASE + path, {
+    method,
+    credentials: 'include',                       // session cookie auth
+    headers: {
+      'Content-Type': 'application/json',
+      ...(method !== 'GET' ? { 'X-CSRFToken': csrf() } : {})
+    },
+    body: body ? JSON.stringify(body) : undefined
+  });
+  if (res.status === 403) throw new Error('You do not have access to that.');
+  if (!res.ok) throw new Error((await res.json().catch(() => ({}))).detail || `Request failed (${res.status})`);
+  return res.status === 204 ? null : res.json();
+}
+
+function csrf() {
+  return (document.cookie.match(/csrftoken=([^;]+)/) || [])[1] || '';
+}
+
+const api = {
+  // GET /api/me/
+  me:          ()        => USE_MOCK ? mock.me()            : request('/me/'),
+  // GET /api/worklist/
+  worklist:    ()        => USE_MOCK ? mock.worklist()      : request('/worklist/'),
+  // GET /api/dashboard/?from=&to=
+  dashboard:   (p = {})  => USE_MOCK ? mock.dashboard(p)    : request('/dashboard/?' + new URLSearchParams(p)),
+  // GET /api/candidates/?q=&designation=&stage=&grade=&ordering=&page=&page_size=
+  candidates:  (p = {})  => USE_MOCK ? mock.candidates(p)   : request('/candidates/?' + new URLSearchParams(p)),
+  // GET /api/candidates/<id>/
+  candidate:   (id)      => USE_MOCK ? mock.candidate(id)   : request(`/candidates/${id}/`),
+  // GET /api/calls/queue/?mine=1
+  queue:       (mine)    => USE_MOCK ? mock.queue(mine)     : request('/calls/queue/?' + new URLSearchParams({ mine: mine ? 1 : 0 })),
+  // POST /api/candidates/<id>/calls/
+  logCall:     (id, b)   => USE_MOCK ? mock.logCall(id, b)  : request(`/candidates/${id}/calls/`, { method: 'POST', body: b }),
+  // GET /api/interviews/?mine=1
+  interviews:  (mine)    => USE_MOCK ? mock.interviews(mine): request('/interviews/?' + new URLSearchParams({ mine: mine ? 1 : 0 })),
+  // GET /api/masters/  -> designations, stages, call outcomes
+  masters:     ()        => USE_MOCK ? mock.masters()       : request('/masters/'),
+};
+
+/* ===================================================================
+   2. MOCK DATA — delete this whole block once the API is live
+=================================================================== */
+
+const DESIGNATIONS = [
+  { id: 'DSG_01', name: 'GroupCFO',               probe: 'Which fund-raise or audit did they personally own end to end?' },
+  { id: 'DSG_02', name: 'HeadOfLegalA',           probe: 'Hands-on with Karnataka land titles and RERA filings?' },
+  { id: 'DSG_03', name: 'LandAcquisitionManager', probe: 'Can they read an RTC themselves? Kannada fluency? Own vehicle?' },
+  { id: 'DSG_04', name: 'LaravelPHPDeveloper',    probe: 'Laravel version depth, and a repo or live project they built.' },
+  { id: 'DSG_05', name: 'UIUXDesigner',           probe: 'Portfolio walkthrough and their research-to-handoff process.' },
+];
+
+const OUTCOMES = [
+  { code: 'CONNECTED',      label: 'Connected — interested',    connected: true,  followup: false },
+  { code: 'CALLBACK',       label: 'Callback requested',        connected: true,  followup: true  },
+  { code: 'NO_ANSWER',      label: 'No answer',                 connected: false, followup: true  },
+  { code: 'BUSY',           label: 'Busy',                      connected: false, followup: true  },
+  { code: 'SWITCHED_OFF',   label: 'Switched off',              connected: false, followup: true  },
+  { code: 'INVALID_NUMBER', label: 'Invalid / wrong number',    connected: false, followup: false },
+  { code: 'NOT_INTERESTED', label: 'Not interested',            connected: true,  followup: false },
+  { code: 'CTC_MISMATCH',   label: 'CTC expectation mismatch',  connected: true,  followup: false },
+];
+
+const PEOPLE = [
+  { id:'CND_01', name:'Ramesh Iyer',        d:'DSG_01', grade:'A', stage:'SCREENED',  phone:'9845012345', email:'ramesh.iyer@example.com',  city:'Bengaluru', owner:'Deepa K',  attempts:0, followup:'2026-11-26', note:'Meets all must-haves. 18 yrs, led a ₹450 cr debt raise.' },
+  { id:'CND_02', name:'Lakshmi Narayanan',  d:'DSG_01', grade:'B', stage:'SCREENED',  phone:'9845099887', email:'lakshmi.n@example.com',    city:'Chennai',   owner:'Deepa K',  attempts:2, followup:'2026-11-26', note:'Strong audit background, less fund-raise exposure.' },
+  { id:'CND_03', name:'ಅನಿತಾ ರಾವ್',          d:'DSG_05', grade:'A', stage:'CALL_DONE', phone:'9900112233', email:'anitha.rao@example.com',   city:'Bengaluru', owner:'Meera S',  attempts:1, followup:'',           note:'Portfolio confirmed. Expects ₹24,00,000, 30 days notice.' },
+  { id:'CND_04', name:'Suresh Gowda',       d:'DSG_03', grade:'A', stage:'SCREENED',  phone:'9611235897', email:'suresh.g@example.com',     city:'Kolar',     owner:'',         attempts:0, followup:'',           note:'Reads RTC/EC himself. Own vehicle. Kannada native.' },
+  { id:'CND_05', name:'Karthik S',          d:'DSG_04', grade:'B', stage:'SCREENED',  phone:'9538000146', email:'karthik.s@example.com',    city:'Hyderabad', owner:'Meera S',  attempts:3, followup:'2026-11-24', note:'Laravel 10 depth. Unreachable after 3 attempts.', unreachable:true },
+  { id:'CND_06', name:'Priya Menon',        d:'DSG_02', grade:'A', stage:'INTERVIEW', phone:'9731422227', email:'priya.menon@example.com',  city:'Bengaluru', owner:'Deepa K',  attempts:1, followup:'',           note:'7 yrs land litigation. Interview 1 cleared.' },
+  { id:'CND_07', name:'Arun Thomas',        d:'DSG_04', grade:'C', stage:'SCREENED',  phone:'',           email:'arun.t@example.com',       city:'Kochi',     owner:'',         attempts:0, followup:'',           note:'Misses two must-haves. No phone number on file.' },
+];
+
+// Enough rows that paging and sorting are worth looking at.
+['Anand Krishnan','Deepa Shetty','Vikram Rao','Nisha Pillai','Rohan Desai','Kavya Hegde',
+ 'Sandeep Kulkarni','Meghana Reddy','Imran Shaikh','Pooja Bhat','Girish Nayak','Shruti Joshi',
+ 'Mahesh Patil','Divya Prasad','Naveen Kumar','Rekha Murthy','Tarun Bose'
+].forEach((name, i) => {
+  const d = DESIGNATIONS[i % DESIGNATIONS.length];
+  const g = ['A','B','C','B','A'][i % 5];
+  PEOPLE.push({
+    id: `CND_${String(i + 8).padStart(2, '0')}`, name, d: d.id, grade: g,
+    stage: i % 7 === 0 ? 'SOURCED' : 'SCREENED',
+    phone: `9${String(800000000 + i * 1357913)}`.slice(0, 10),
+    email: name.toLowerCase().replace(/[^a-z]/g, '.') + '@example.com',
+    city: ['Bengaluru','Mysuru','Chennai','Hyderabad','Pune'][i % 5],
+    owner: ['Deepa K','Meera S','Arun T',''][i % 4],
+    attempts: i % 4, followup: i % 3 === 0 ? '2026-11-27' : '',
+    note: `Sourced from LinkedIn. Screened against the ${d.name} criteria.`
+  });
+});
+
+const CALLS = {
+  CND_02: [
+    { n:2, outcome:'No answer',  by:'Deepa K', at:'24/11/2026, 11:20', notes:'Rang out twice.',           next:'26/11/2026' },
+    { n:1, outcome:'Busy',       by:'Deepa K', at:'21/11/2026, 16:05', notes:'Asked to try mid-morning.', next:'24/11/2026' },
+  ],
+  CND_03: [
+    { n:1, outcome:'Connected — interested', by:'Meera S', at:'20/11/2026, 10:40', notes:'Keen. Can start 01/01/2027.', next:'' },
+  ],
+  CND_05: [
+    { n:3, outcome:'Switched off', by:'Meera S', at:'24/11/2026, 09:15', notes:'Third attempt.',  next:'' },
+    { n:2, outcome:'No answer',    by:'Meera S', at:'22/11/2026, 15:30', notes:'',                next:'24/11/2026' },
+    { n:1, outcome:'No answer',    by:'Meera S', at:'19/11/2026, 12:00', notes:'',                next:'22/11/2026' },
+  ],
+};
+
+const INTERVIEWS = [
+  { id:'ITV_01', cand:'Priya Menon',  cid:'CND_06', role:'HeadOfLegalA', round:'Interview 2', deciding:false, when:'27/11/2026, 15:30', mode:'Google Meet',      panel:['Sandhya Hegde','Pavan'], status:'Scheduled', invite:true,  feedback:0 },
+  { id:'ITV_02', cand:'ಅನಿತಾ ರಾವ್',    cid:'CND_03', role:'UIUXDesigner', round:'Interview 1', deciding:false, when:'28/11/2026, 11:00', mode:'Office — Jayanagar', panel:['Akash Arya'],           status:'Scheduled', invite:false, feedback:0 },
+  { id:'ITV_03', cand:'Priya Menon',  cid:'CND_06', role:'HeadOfLegalA', round:'Interview 1', deciding:false, when:'20/11/2026, 16:00', mode:'Google Meet',      panel:['Sandhya Hegde'],        status:'Completed', invite:true,  feedback:1 },
+];
+
+const mock = {
+  me: () => delay({ name:'HR Team', role:'HR Recruiter', can:['view_all','log_calls','schedule_interviews','move_stage'] }),
+
+  masters: () => delay({ designations: DESIGNATIONS, outcomes: OUTCOMES }),
+
+  worklist: () => delay({
+    calls_waiting: PEOPLE.filter(inQueue).length,
+    followups_due: PEOPLE.filter(p => inQueue(p) && p.followup && p.followup <= '2026-11-26').length,
+    mine:          PEOPLE.filter(p => inQueue(p) && p.owner === 'Deepa K').length,
+    unassigned:    PEOPLE.filter(p => inQueue(p) && !p.owner).length,
+    no_phone:      PEOPLE.filter(p => !p.phone).length,
+    my_interviews: INTERVIEWS.filter(i => i.status === 'Scheduled').length,
+    invites_unsent:INTERVIEWS.filter(i => i.status === 'Scheduled' && !i.invite).length,
+  }),
+
+  candidates: (p) => {
+    let rows = PEOPLE.map(expand);
+    if (p.q)           rows = rows.filter(r => (r.name + r.phone + r.email).toLowerCase().includes(p.q.toLowerCase()));
+    if (p.designation) rows = rows.filter(r => r.d === p.designation);
+    if (p.stage)       rows = rows.filter(r => r.stage === p.stage);
+    if (p.grade)       rows = rows.filter(r => p.grade === 'U' ? !r.grade : r.grade === p.grade);
+
+    // DRF convention: ordering=field, or -field for descending.
+    if (p.ordering) {
+      const desc = p.ordering.startsWith('-');
+      const f = desc ? p.ordering.slice(1) : p.ordering;
+      rows.sort((a, b) => {
+        const x = a[f] ?? '', y = b[f] ?? '';
+        const c = typeof x === 'number' ? x - y : String(x).localeCompare(String(y), 'en');
+        return desc ? -c : c;
+      });
+    }
+
+    const size = Number(p.page_size) || 10;
+    const page = Math.max(1, Number(p.page) || 1);
+    return delay({
+      count: rows.length, page, page_size: size,
+      num_pages: Math.max(1, Math.ceil(rows.length / size)),
+      results: rows.slice((page - 1) * size, page * size),
+    });
+  },
+
+  dashboard: (p) => {
+    const days = daysBetween(p.from, p.to);
+    const stages = ['SOURCED','SCREENED','CALL_DONE','INTERVIEW','OFFER','JOINED'];
+    const total = PEOPLE.length;
+
+    // A plausible funnel for the range. The real endpoint counts
+    // candidate_stage_history rows inside [from, to].
+    const scale = Math.min(1, days / 30);
+    const funnel = [
+      { stage:'Sourced',       n: total },
+      { stage:'Screened',      n: Math.round(total * .78) },
+      { stage:'Called',        n: Math.round(total * .41 * scale + 4) },
+      { stage:'Interviewed',   n: Math.round(total * .17 * scale + 2) },
+      { stage:'Offered',       n: Math.round(total * .06 * scale) },
+      { stage:'Joined',        n: Math.round(total * .03 * scale) },
+    ];
+
+    const series = [];
+    for (let i = days - 1; i >= 0; i--) {
+      const d = new Date(Date.parse(p.to || '2026-11-26') - i * 864e5);
+      const wk = d.getDay() === 0;                       // Sundays are quiet
+      series.push({
+        label: `${pad(d.getDate())}/${pad(d.getMonth() + 1)}`,
+        v: wk ? 0 : 4 + ((d.getDate() * 7 + d.getMonth()) % 11),
+      });
+    }
+    const calls = series.reduce((s, x) => s + x.v, 0);
+
+    return delay({
+      from: p.from, to: p.to, days,
+      cards: [
+        { label:'Candidates',   value: total,                  delta: +6,  hint:'in the pipeline' },
+        { label:'Calls made',   value: calls,                  delta: +18, hint:`over ${days} days` },
+        { label:'Reached',      value: Math.round(calls * .46),delta: +9,  hint:'answered the phone' },
+        { label:'Interviews',   value: funnel[3].n,            delta: +2,  hint:'scheduled or done' },
+        { label:'Offers out',   value: funnel[4].n,            delta: 0,   hint:'awaiting a reply' },
+        { label:'Joined',       value: funnel[5].n,            delta: +1,  hint:'started with us' },
+      ],
+      funnel,
+      daily: series,
+      by_designation: DESIGNATIONS.map(d => {
+        const rows = PEOPLE.filter(x => x.d === d.id);
+        return {
+          designation: d.name,
+          total: rows.length,
+          a: rows.filter(x => x.grade === 'A').length,
+          called: rows.filter(x => x.attempts > 0).length,
+          unreachable: rows.filter(x => x.unreachable).length,
+        };
+      }).sort((x, y) => y.total - x.total),
+    });
+  },
+
+  candidate: (id) => {
+    const c = PEOPLE.find(p => p.id === id);
+    if (!c) return Promise.reject(new Error('No such candidate.'));
+    return delay({ ...expand(c), calls: CALLS[id] || [], interviews: INTERVIEWS.filter(i => i.cid === id) });
+  },
+
+  queue: (mine) => {
+    let rows = PEOPLE.filter(inQueue);
+    if (mine) rows = rows.filter(r => r.owner === 'Deepa K');
+    rows.sort((a, b) => (a.grade || 'Z').localeCompare(b.grade || 'Z') || (a.followup || '9').localeCompare(b.followup || '9'));
+    return delay({ count: rows.length, results: rows.map(expand) });
+  },
+
+  logCall: (id, body) => {
+    const c = PEOPLE.find(p => p.id === id);
+    const o = OUTCOMES.find(x => x.code === body.outcome);
+
+    // These four rules live on the server too. Mirrored here so the
+    // prototype behaves like the real thing — the server is the authority.
+    if (o.followup && !body.next_followup_date)
+      return Promise.reject(new Error(`'${o.label}' needs a follow-up date before it can be saved.`));
+    if (o.connected && !c.profileDone && !body.expected_ctc)
+      return Promise.reject(new Error('First connected call — capture CTC, notice period and city before saving.'));
+
+    c.attempts += 1;
+    c.followup = body.next_followup_date || '';
+    (CALLS[id] = CALLS[id] || []).unshift({
+      n: c.attempts, outcome: o.label, by: 'HR Team',
+      at: nowIST(), notes: body.notes || '', next: fmt(body.next_followup_date)
+    });
+    if (o.connected) { c.profileDone = true; c.stage = 'CALL_DONE'; }
+    if (!o.connected && c.attempts >= 3) { c.unreachable = true; c.stage = 'UNREACHABLE'; }
+    return delay({ attempt_no: c.attempts, unreachable: !!c.unreachable });
+  },
+
+  interviews: (mine) => delay({ results: mine ? INTERVIEWS.filter(i => i.panel.includes('Sandhya Hegde')) : INTERVIEWS }),
+};
+
+function inQueue(p) { return p.stage === 'SCREENED' && ['A','B'].includes(p.grade) && !p.unreachable; }
+function expand(p)  { const d = DESIGNATIONS.find(x => x.id === p.d) || {}; return { ...p, designation: d.name, probe: d.probe }; }
+function delay(v)   { return new Promise(r => setTimeout(() => r(structuredClone(v)), 180)); }
+function nowIST()   { const d = new Date(); return `${pad(d.getDate())}/${pad(d.getMonth()+1)}/${d.getFullYear()}, ${pad(d.getHours())}:${pad(d.getMinutes())}`; }
+function pad(n)     { return String(n).padStart(2, '0'); }
+function fmt(iso)   { return iso ? iso.split('-').reverse().join('/') : ''; }
+function daysBetween(a, b) {
+  if (!a || !b) return 30;
+  return Math.max(1, Math.round((Date.parse(b) - Date.parse(a)) / 864e5) + 1);
+}
+
+/* ===================================================================
+   3. SCREENS — each returns an HTML string. No framework.
+=================================================================== */
+
+const STAGES = { SOURCED:'Sourced', SCREENED:'Screened', CALL_DONE:'Call done', INTERVIEW:'In interviews', OFFER:'Offer', JOINED:'Joined', UNREACHABLE:'Unreachable' };
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;' }[c]));
+const ep  = (m, p) => `<div class="epbar"><span class="k">Endpoint</span><code class="ep">${m} ${esc(p)}</code></div>`;
+const grade = g => g ? `<span class="badge ${g}">${g === 'A' ? 'Top fit' : g === 'B' ? 'Possible' : 'Not a fit'}</span>` : '<span class="badge">Unscreened</span>';
+
+/* Column chart as inline SVG. A library would be 200KB for this, and would
+   need its colours re-wired by hand for dark mode; tokens do it for free. */
+function columnChart(data, { h = 170, yLabel = '' } = {}) {
+  const W = 680, PL = 36, PR = 8, PT = 12, PB = 26;
+  const max = Math.max(1, ...data.map(d => d.v));
+  const step = Math.pow(10, Math.floor(Math.log10(max))) / 2 || 1;
+  const top = Math.ceil(max / step) * step;                 // a round number above the peak
+  const iw = W - PL - PR, ih = h - PT - PB;
+  const bw = iw / data.length;
+  const y = v => PT + ih - (v / top) * ih;
+
+  const ticks = [0, top / 2, top].map(t => `
+    <line class="grid" x1="${PL}" x2="${W - PR}" y1="${y(t)}" y2="${y(t)}"/>
+    <text class="yl" x="${PL - 6}" y="${y(t) + 3.5}" text-anchor="end">${t}</text>`).join('');
+
+  // Only every nth date label, so they never collide.
+  const every = Math.ceil(data.length / 12);
+  const bars = data.map((d, i) => {
+    const bx = PL + i * bw, bh = Math.max(d.v > 0 ? 1.5 : 0, (d.v / top) * ih);
+    return `
+      <rect x="${(bx + bw * .16).toFixed(1)}" y="${(PT + ih - bh).toFixed(1)}"
+            width="${(bw * .68).toFixed(1)}" height="${bh.toFixed(1)}"
+            rx="2" fill="var(--navy)"><title>${esc(d.label)} — ${d.v}</title></rect>
+      ${i % every === 0 ? `<text x="${(bx + bw / 2).toFixed(1)}" y="${h - 8}" text-anchor="middle">${esc(d.label)}</text>` : ''}`;
+  }).join('');
+
+  return `<svg class="chart" viewBox="0 0 ${W} ${h}" role="img"
+    aria-label="${esc(yLabel)}: ${data.length} days, peak ${max}">${ticks}${bars}</svg>`;
+}
+
+const screens = {
+
+  async dash() {
+    const d = await api.dashboard(state.range);
+    const peak = Math.max(...d.funnel.map(f => f.n));
+    const delta = n => n > 0 ? `<span class="d up">▲ ${n} vs previous</span>`
+                   : n < 0 ? `<span class="d down">▼ ${Math.abs(n)} vs previous</span>`
+                           : `<span class="d flat">no change</span>`;
+    return `
+      <div class="head">
+        <h1>Dashboard</h1>
+        <span class="sub">${fmt(state.range.from)} – ${fmt(state.range.to)} · ${d.days} days</span>
+      </div>
+      ${ep('GET', `/api/dashboard/?from=${state.range.from}&to=${state.range.to}`)}
+
+      <div class="card" style="margin-bottom:14px">
+        <div class="filters" style="margin:0">
+          <div class="seg">
+            ${[[7,'7 days'],[30,'30 days'],[90,'90 days'],[365,'This year']].map(([n, l]) =>
+              `<button data-range="${n}" aria-pressed="${state.preset === n}">${l}</button>`).join('')}
+          </div>
+          <input type="date" id="d-from" value="${state.range.from}" aria-label="From">
+          <input type="date" id="d-to"   value="${state.range.to}"   aria-label="To">
+          <button class="btn pri" data-act="applyrange">Apply</button>
+        </div>
+      </div>
+
+      <div class="kpis">
+        ${d.cards.map(c => `<div class="kpi">
+          <div class="l">${esc(c.label)}</div>
+          <div class="v">${c.value}</div>
+          ${delta(c.delta)}
+          <div class="l" style="color:var(--ink-3)">${esc(c.hint)}</div>
+        </div>`).join('')}
+      </div>
+
+      <div class="cols">
+        <div class="card">
+          <h3>Calls per day</h3>
+          ${columnChart(d.daily, { yLabel: 'Calls per day' })}
+          <div class="note">Sundays sit at zero. Hover a column for the exact count.</div>
+        </div>
+
+        <div class="card">
+          <h3>Pipeline funnel</h3>
+          <div class="funnel">
+            ${d.funnel.map(f => `<div class="frow">
+              <span>${esc(f.stage)}<br><span class="pc">${Math.round(f.n / peak * 100)}% of sourced</span></span>
+              <span class="ftrack"><span class="fbar" style="width:${Math.max(1, f.n / peak * 100)}%"></span></span>
+              <span class="n">${f.n}</span>
+            </div>`).join('')}
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>By designation</h3>
+        <div class="tablewrap"><table>
+          <thead><tr>
+            <th>Designation</th><th class="num">Candidates</th><th class="num">Grade A</th>
+            <th class="num opt">Called</th><th class="num opt">Unreachable</th>
+          </tr></thead>
+          <tbody>${d.by_designation.map(r => `<tr>
+            <td><strong>${esc(r.designation)}</strong></td>
+            <td class="num">${r.total}</td>
+            <td class="num">${r.a}</td>
+            <td class="num opt">${r.called}</td>
+            <td class="num opt">${r.unreachable || '—'}</td>
+          </tr>`).join('')}</tbody>
+        </table></div>
+      </div>`;
+  },
+
+  async work() {
+    const w = await api.worklist();
+    return `
+      <div class="head"><h1>Your work</h1><span class="sub">HR Team · HR Recruiter</span></div>
+      ${ep('GET', '/api/worklist/')}
+      <div class="tiles">
+        ${tile('In the call queue', w.calls_waiting, 'screened A and B')}
+        ${tile('Follow-ups due',   w.followups_due, 'today or overdue', w.followups_due > 0)}
+        ${tile('Assigned to you',  w.mine,          'your queue')}
+        ${tile('Unassigned',       w.unassigned,    'nobody owns these')}
+        ${tile('Missing a phone',  w.no_phone,      'cannot be called', w.no_phone > 0)}
+        ${tile('Invites not sent', w.invites_unsent,'booked, not told', w.invites_unsent > 0)}
+      </div>
+      <div class="card">
+        <h3>What this screen is for</h3>
+        <p style="font-size:13px;color:var(--ink-2)">
+          No email is sent by this system, so this page is the notification. If a role's
+          outstanding work is not counted here, nobody will do it. Every tile is a link
+          into the list it counts.
+        </p>
+      </div>`;
+  },
+
+  async queue() {
+    const { results, count } = await api.queue(state.mine);
+    return `
+      <div class="head">
+        <h1>Call queue</h1>
+        <span class="sub">${count} to call</span>
+        <div class="act">
+          <button class="btn" data-act="togglemine">${state.mine ? 'Everyone' : 'Only mine'}</button>
+        </div>
+      </div>
+      ${ep('GET', '/api/calls/queue/?mine=' + (state.mine ? 1 : 0))}
+      <div class="card">
+        ${results.length ? `<div class="tablewrap"><table>
+          <thead><tr>
+            <th>Candidate</th><th class="opt">Designation</th><th>Screening</th>
+            <th>Phone</th><th class="num opt">Attempts</th><th class="opt">Follow-up</th><th class="opt">Owner</th><th></th>
+          </tr></thead>
+          <tbody>${results.map(c => `<tr>
+            <td>
+              <button class="nm" data-open="${c.id}">${esc(c.name)}</button>
+              <span class="sub">${esc(c.designation)} · ${c.attempts} of 3 attempts</span>
+            </td>
+            <td class="opt">${esc(c.designation)}</td>
+            <td>${grade(c.grade)}</td>
+            <td class="num">${c.phone ? esc(c.phone) : '<span class="sub">no number</span>'}</td>
+            <td class="num opt">${c.attempts} of 3</td>
+            <td class="opt">${c.followup
+                   ? (c.followup <= '2026-11-26'
+                      ? `<span class="badge due">${fmt(c.followup)}</span>`
+                      : fmt(c.followup))
+                   : '<span class="sub">not called yet</span>'}</td>
+            <td class="opt">${c.owner ? esc(c.owner) : '<span class="sub">unassigned</span>'}</td>
+            <td style="text-align:right"><button class="btn pri" data-open="${c.id}">Call</button></td>
+          </tr>`).join('')}</tbody>
+        </table></div>` : `<div class="empty">Nothing in the queue.</div>`}
+      </div>`;
+  },
+
+  async candidates() {
+    const m = await api.masters();
+    const q = { ...state.filters, ordering: state.sort, page: state.page, page_size: 10 };
+    const r = await api.candidates(q);
+    const f = state.filters;
+    const first = r.count ? (r.page - 1) * r.page_size + 1 : 0;
+    const last  = Math.min(r.page * r.page_size, r.count);
+
+    const th = (field, label, extra = '') => {
+      const on  = state.sort === field || state.sort === '-' + field;
+      const dir = state.sort === field ? 'ascending' : state.sort === '-' + field ? 'descending' : null;
+      return `<th class="s ${extra}" data-sort="${field}" ${dir ? `aria-sort="${dir}"` : ''}>
+        ${label} <span class="ar">${state.sort === '-' + field ? '▼' : '▲'}</span></th>`;
+    };
+
+    return `
+      <div class="head"><h1>Candidates</h1><span class="sub">${r.count} matching</span></div>
+      ${ep('GET', '/api/candidates/?' + new URLSearchParams(q))}
+      <div class="card">
+        <div class="filters">
+          <input type="search" id="f-q" placeholder="Name, phone or email" value="${esc(f.q || '')}">
+          <select id="f-designation">
+            <option value="">All designations</option>
+            ${m.designations.map(d => `<option value="${d.id}" ${f.designation === d.id ? 'selected' : ''}>${esc(d.name)}</option>`).join('')}
+          </select>
+          <select id="f-stage">
+            <option value="">All stages</option>
+            ${Object.entries(STAGES).map(([k, v]) => `<option value="${k}" ${f.stage === k ? 'selected' : ''}>${v}</option>`).join('')}
+          </select>
+          <select id="f-grade">
+            <option value="">All screening</option>
+            <option value="A" ${f.grade === 'A' ? 'selected' : ''}>A — top fit</option>
+            <option value="B" ${f.grade === 'B' ? 'selected' : ''}>B — possible</option>
+            <option value="C" ${f.grade === 'C' ? 'selected' : ''}>C — not a fit</option>
+          </select>
+          <button class="btn pri" data-act="filter">Filter</button>
+          <button class="btn" data-act="reset">Reset</button>
+        </div>
+        ${r.results.length ? `<div class="tablewrap"><table>
+          <thead><tr>
+            ${th('name', 'Candidate')}
+            ${th('designation', 'Designation', 'opt')}
+            ${th('grade', 'Screening')}
+            ${th('stage', 'Stage')}
+            ${th('phone', 'Phone', 'opt')}
+            ${th('owner', 'Owner', 'opt')}
+            ${th('attempts', 'Calls', 'num opt')}
+          </tr></thead>
+          <tbody>${r.results.map(c => `<tr>
+            <td>
+              <button class="nm" data-open="${c.id}">${esc(c.name)}</button>
+              <span class="sub">${esc(c.designation)}</span>
+            </td>
+            <td class="opt">${esc(c.designation)}</td>
+            <td>${grade(c.grade)}</td>
+            <td>${STAGES[c.stage] || c.stage}</td>
+            <td class="num opt">${c.phone ? esc(c.phone) : '<span class="sub">—</span>'}</td>
+            <td class="opt">${c.owner ? esc(c.owner) : '<span class="sub">—</span>'}</td>
+            <td class="num opt">${c.attempts}</td>
+          </tr>`).join('')}</tbody>
+        </table></div>
+
+        <div class="pager">
+          <span>Showing ${first}–${last} of ${r.count}</span>
+          <div class="pages">
+            <button data-page="${r.page - 1}" ${r.page === 1 ? 'disabled' : ''}>Prev</button>
+            ${pageNumbers(r.page, r.num_pages).map(n => n === '…'
+              ? `<span style="padding:5px 2px">…</span>`
+              : `<button data-page="${n}" aria-current="${n === r.page}">${n}</button>`).join('')}
+            <button data-page="${r.page + 1}" ${r.page === r.num_pages ? 'disabled' : ''}>Next</button>
+          </div>
+        </div>` : `<div class="empty">No candidates match this filter.</div>`}
+      </div>`;
+  },
+
+  async candidate() {
+    const c = await api.candidate(state.id);
+    const m = await api.masters();
+    return `
+      <div class="head">
+        <h1>${esc(c.name)}</h1>
+        <span class="sub">${esc(c.designation)}</span>
+        <div class="act"><button class="btn" data-go="queue">Back to queue</button></div>
+      </div>
+      ${ep('GET', `/api/candidates/${c.id}/`)}
+      <div class="cols">
+        <div>
+          <div class="card">
+            <h3>On the phone</h3>
+            <dl class="facts">
+              <dt>Call</dt>
+              <dd style="font-size:19px;font-weight:700;letter-spacing:.01em">
+                ${c.phone ? esc(c.phone) : '<em style="font-size:13px;font-weight:400">No number on file</em>'}
+              </dd>
+              <dt>Screening</dt><dd>${grade(c.grade)}</dd>
+              <dt>Stage</dt><dd>${STAGES[c.stage] || c.stage}</dd>
+              <dt>Attempts</dt><dd class="num">${c.attempts} of 3${c.unreachable ? ' · unreachable' : ''}</dd>
+              <dt>Email</dt><dd>${esc(c.email) || '—'}</dd>
+              <dt>Location</dt><dd>${esc(c.city) || '—'}</dd>
+              <dt>Owner</dt><dd>${esc(c.owner) || 'unassigned'}</dd>
+            </dl>
+            ${c.probe ? `<div class="note"><strong>Always ask:</strong> ${esc(c.probe)}</div>` : ''}
+            ${c.note  ? `<div class="note">${esc(c.note)}</div>` : ''}
+          </div>
+
+          <div class="card">
+            <h3>Call history</h3>
+            <ul class="timeline">
+              ${(c.calls.length ? c.calls : []).map(x => `<li>
+                <strong>Attempt ${x.n} · ${esc(x.outcome)}</strong>
+                <span class="when">${esc(x.at)} IST · ${esc(x.by)}</span>
+                ${x.notes ? `<div style="margin-top:4px">${esc(x.notes)}</div>` : ''}
+                ${x.next ? `<div class="when">Follow up on ${esc(x.next)}</div>` : ''}
+              </li>`).join('') || '<li style="color:var(--ink-3)">Not called yet.</li>'}
+            </ul>
+          </div>
+        </div>
+
+        <div>
+          <div class="card">
+            <h3>Record the call</h3>
+            ${ep('POST', `/api/candidates/${c.id}/calls/`)}
+            <form id="callform">
+              <div class="fgrid">
+                <div class="wide">
+                  <label for="o">Outcome</label>
+                  <select id="o" name="outcome">
+                    ${m.outcomes.map(o => `<option value="${o.code}">${esc(o.label)}</option>`).join('')}
+                  </select>
+                </div>
+                <div class="wide">
+                  <label for="nt">Notes</label>
+                  <textarea id="nt" name="notes" rows="3"></textarea>
+                </div>
+                <div class="wide">
+                  <label for="fu">Follow up on</label>
+                  <input id="fu" name="next_followup_date" type="date">
+                </div>
+              </div>
+
+              <h3 style="margin-top:16px">If you got through</h3>
+              <div class="fgrid">
+                <div><label for="c1">Current CTC (₹)</label><input id="c1" name="current_ctc" type="number" min="0" step="10000"></div>
+                <div><label for="c2">Expected CTC (₹)</label><input id="c2" name="expected_ctc" type="number" min="0" step="10000"></div>
+                <div><label for="np">Notice (days)</label><input id="np" name="notice_period_days" type="number" min="0" max="365"></div>
+                <div><label for="cc">Current city</label><input id="cc" name="current_city" type="text"></div>
+              </div>
+
+              <button class="btn pri" type="submit" style="margin-top:14px;width:100%">Save call</button>
+            </form>
+          </div>
+        </div>
+      </div>`;
+  },
+
+  async interviews() {
+    const { results } = await api.interviews(state.mine);
+    const up = results.filter(i => i.status === 'Scheduled');
+    const past = results.filter(i => i.status !== 'Scheduled');
+    return `
+      <div class="head">
+        <h1>Interviews</h1><span class="sub">${up.length} upcoming</span>
+        <div class="act"><button class="btn" data-act="togglemine">${state.mine ? 'Everyone' : 'Only mine'}</button></div>
+      </div>
+      ${ep('GET', '/api/interviews/?mine=' + (state.mine ? 1 : 0))}
+      <div class="card">
+        <h3>Coming up</h3>
+        ${up.length ? `<div class="tablewrap"><table>
+          <thead><tr><th>When (IST)</th><th>Candidate</th><th class="opt">Round</th><th class="opt">Mode</th><th class="opt">Panel</th><th>Invite</th></tr></thead>
+          <tbody>${up.map(i => `<tr>
+            <td><strong>${esc(i.when)}</strong><span class="sub">${esc(i.round)} · ${esc(i.mode)}</span></td>
+            <td><button class="nm" data-open="${i.cid}">${esc(i.cand)}</button><span class="sub">${esc(i.role)}</span></td>
+            <td class="opt">${esc(i.round)}${i.deciding ? '<span class="sub">deciding round</span>' : ''}</td>
+            <td class="opt">${esc(i.mode)}</td>
+            <td class="opt">${esc(i.panel.join(', '))}</td>
+            <td>${i.invite ? '<span class="badge A">Sent</span>' : '<span class="badge due">Not sent</span>'}</td>
+          </tr>`).join('')}</tbody>
+        </table></div>` : '<div class="empty">Nothing scheduled.</div>'}
+      </div>
+      ${past.length ? `<div class="card">
+        <h3>Recent</h3>
+        <div class="tablewrap"><table>
+          <thead><tr><th>When</th><th>Candidate</th><th>Round</th><th>Status</th><th>Feedback</th></tr></thead>
+          <tbody>${past.map(i => `<tr>
+            <td>${esc(i.when)}</td>
+            <td><button class="nm" data-open="${i.cid}">${esc(i.cand)}</button></td>
+            <td>${esc(i.round)}</td>
+            <td>${esc(i.status)}</td>
+            <td>${i.feedback ? `${i.feedback} submitted` : '<span class="badge due">none</span>'}</td>
+          </tr>`).join('')}</tbody>
+        </table></div>
+      </div>` : ''}`;
+  },
+
+  async api() {
+    return `
+      <div class="head"><h1>API contract</h1><span class="sub">What this prototype expects from the backend</span></div>
+
+      <div class="card">
+        <h3>To go live</h3>
+        <pre class="code">// top of the &lt;script&gt; block
+const USE_MOCK = false;                       // 1. flip this
+const BASE = 'https://hrinterviewscreening.oraiyan.com/api';   // 2. point here
+// 3. delete the whole "MOCK DATA" block</pre>
+        <div class="note">
+          Nothing outside the <code class="ep">api</code> object calls <code class="ep">fetch</code>.
+          Every screen goes through it, so those three steps are the entire switch-over.
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Endpoints</h3>
+        <div class="tablewrap"><table class="ctable">
+          <thead><tr><th>Method &amp; path</th><th>Returns</th></tr></thead>
+          <tbody>
+            <tr><td><code class="ep">GET /api/me/</code></td><td>Signed-in user: <code>name</code>, <code>role</code>, <code>can[]</code> capability list</td></tr>
+            <tr><td><code class="ep">GET /api/worklist/</code></td><td>The six tile counts on Your work</td></tr>
+            <tr><td><code class="ep">GET /api/masters/</code></td><td><code>designations[]</code> (with <code>probe</code>), <code>outcomes[]</code> (with <code>connected</code>, <code>followup</code> flags)</td></tr>
+            <tr><td><code class="ep">GET /api/candidates/</code></td><td><code>{count, results[]}</code> — filters: <code>q</code>, <code>designation</code>, <code>stage</code>, <code>grade</code>, <code>page</code></td></tr>
+            <tr><td><code class="ep">GET /api/candidates/&lt;id&gt;/</code></td><td>One candidate plus <code>calls[]</code> and <code>interviews[]</code></td></tr>
+            <tr><td><code class="ep">GET /api/calls/queue/</code></td><td>A/B grades, stage Screened, not unreachable. <code>?mine=1</code> narrows to the signed-in user</td></tr>
+            <tr><td><code class="ep">POST /api/candidates/&lt;id&gt;/calls/</code></td><td>Body: <code>outcome</code>, <code>notes</code>, <code>next_followup_date</code>, and the profile fields on a connected call</td></tr>
+            <tr><td><code class="ep">GET /api/interviews/</code></td><td><code>{results[]}</code>. <code>?mine=1</code> for a panel member's own</td></tr>
+          </tbody>
+        </table></div>
+      </div>
+
+      <div class="card">
+        <h3>Rules the server enforces — mirror them, never trust them here</h3>
+        <div class="tablewrap"><table class="ctable">
+          <tbody>
+            <tr><td><strong>Follow-up required</strong></td><td>An outcome with <code>followup: true</code> is rejected without a date. Show the error; don't try to be clever.</td></tr>
+            <tr><td><strong>Three strikes</strong></td><td>Three unsuccessful attempts and the server marks the candidate unreachable. The response says so — re-render the queue.</td></tr>
+            <tr><td><strong>Profile gate</strong></td><td>The first connected call must carry CTC, notice period and city, or it is rejected.</td></tr>
+            <tr><td><strong>403 is normal</strong></td><td>A panel member hitting the candidate list gets 403 by design. Show the message, don't retry.</td></tr>
+          </tbody>
+        </table></div>
+        <div class="note">
+          The prototype copies these rules so it behaves realistically. That copy is a
+          convenience for the person using the screen — the server decides, and the
+          frontend's job is to show what it said.
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Auth and errors</h3>
+        <p style="font-size:13px;color:var(--ink-2)">
+          Session cookie, so every call sends <code class="ep">credentials: 'include'</code> and
+          writes carry <code class="ep">X-CSRFToken</code> from the <code>csrftoken</code> cookie.
+          Running the frontend on a different port than the API needs CORS plus
+          <code>CSRF_TRUSTED_ORIGINS</code> set on the backend — ask Vishal before assuming it works.
+          Errors surface through the one <code class="ep">toast()</code> helper; no silent failures.
+        </p>
+      </div>`;
+  },
+};
+
+/* 1 … 4 [5] 6 … 12 — never more than about seven buttons wide. */
+function pageNumbers(page, total) {
+  if (total <= 7) return Array.from({ length: total }, (_, i) => i + 1);
+  const out = new Set([1, total, page, page - 1, page + 1]);
+  const ns = [...out].filter(n => n >= 1 && n <= total).sort((a, b) => a - b);
+  return ns.flatMap((n, i) => (i && n - ns[i - 1] > 1) ? ['…', n] : [n]);
+}
+
+function tile(label, value, hint, warn) {
+  return `<div class="tile"><div class="l">${label}</div>
+    <div class="v${warn ? ' warn' : ''}">${value ?? 0}</div>
+    <div class="h">${hint}</div></div>`;
+}
+
+/* ===================================================================
+   4. PLUMBING — routing, events, toast
+=================================================================== */
+
+const today = '2026-11-26';                     // the mock data's "today"
+const backDate = n => new Date(Date.parse(today) - (n - 1) * 864e5).toISOString().slice(0, 10);
+
+const state = {
+  view: 'dash', id: null, mine: false,
+  filters: {}, sort: 'name', page: 1,
+  preset: 30, range: { from: backDate(30), to: today },
+};
+const main = document.getElementById('main');
+const LABELS = { dash:'Dashboard', work:'Your work', queue:'Call queue', candidates:'Candidates', interviews:'Interviews', candidate:'Candidate', api:'API contract' };
+
+async function render() {
+  document.querySelectorAll('#nav button').forEach(b =>
+    b.setAttribute('aria-current', String(b.dataset.go === state.view)));
+  document.getElementById('ctx').textContent = LABELS[state.view] || '';
+  main.innerHTML = '<div class="empty">Loading…</div>';
+  try {
+    main.innerHTML = await screens[state.view]();
+  } catch (e) {
+    main.innerHTML = `<div class="card"><h3>Could not load</h3><p>${esc(e.message)}</p></div>`;
+  }
+  window.scrollTo(0, 0);
+}
+
+function menu(open) {
+  document.body.classList.toggle('menu', open);
+  document.querySelector('.burger').setAttribute('aria-expanded', String(open));
+}
+
+function go(view, id) {
+  state.view = view;
+  if (id) state.id = id;
+  menu(false);          // the drawer closes behind you on a phone
+  render();
+}
+
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-go],[data-open],[data-act],[data-sort],[data-page],[data-range]');
+  if (!t) return;
+  if (t.dataset.go)   return go(t.dataset.go);
+  if (t.dataset.open) return go('candidate', t.dataset.open);
+
+  if (t.dataset.sort) {                           // same column again flips direction
+    state.sort = state.sort === t.dataset.sort ? '-' + t.dataset.sort : t.dataset.sort;
+    state.page = 1;
+    return render();
+  }
+  if (t.dataset.page) { state.page = Number(t.dataset.page); return render(); }
+  if (t.dataset.range) {
+    state.preset = Number(t.dataset.range);
+    state.range = { from: backDate(state.preset), to: today };
+    return render();
+  }
+
+  if (t.dataset.act === 'menu')       { menu(!document.body.classList.contains('menu')); }
+  if (t.dataset.act === 'togglemine') { state.mine = !state.mine; render(); }
+  if (t.dataset.act === 'reset')      { state.filters = {}; state.page = 1; render(); }
+  if (t.dataset.act === 'applyrange') {
+    const from = document.getElementById('d-from').value;
+    const to   = document.getElementById('d-to').value;
+    if (!from || !to)           return toast('Pick both dates.', true);
+    if (Date.parse(from) > Date.parse(to)) return toast('The start date is after the end date.', true);
+    state.range = { from, to };
+    state.preset = null;
+    render();
+  }
+  if (t.dataset.act === 'filter') {
+    state.filters = {
+      q:           document.getElementById('f-q').value.trim(),
+      designation: document.getElementById('f-designation').value,
+      stage:       document.getElementById('f-stage').value,
+      grade:       document.getElementById('f-grade').value,
+    };
+    Object.keys(state.filters).forEach(k => state.filters[k] || delete state.filters[k]);
+    state.page = 1;                               // a new filter always starts at page 1
+    render();
+  }
+});
+
+// Enter in the search box filters, rather than doing nothing.
+document.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && e.target.id === 'f-q') {
+    e.preventDefault();
+    document.querySelector('[data-act="filter"]').click();
+  }
+});
+
+document.addEventListener('submit', async e => {
+  if (e.target.id !== 'callform') return;
+  e.preventDefault();
+  const body = Object.fromEntries(new FormData(e.target));
+  const btn = e.target.querySelector('button[type=submit]');
+  btn.disabled = true;
+  try {
+    const r = await api.logCall(state.id, body);
+    toast(r.unreachable
+      ? `Logged. Three unsuccessful attempts — this candidate has left the queue.`
+      : `Call logged — attempt ${r.attempt_no}.`);
+    go('queue');
+  } catch (err) {
+    toast(err.message, true);
+    btn.disabled = false;
+  }
+});
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') menu(false);
+});
+
+document.getElementById('role').addEventListener('change', e => {
+  toast(`Role switching is a prototype stub. The real app reads this from GET /api/me/.`);
+  e.target.selectedIndex = 0;
+});
+
+let toastTimer;
+function toast(msg, isError) {
+  const el = document.getElementById('toast');
+  el.className = 'toast' + (isError ? ' err' : '');
+  el.textContent = msg;
+  el.hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { el.hidden = true; }, 4200);
+}
+
+render();
+</script>
+
+</body></html>
